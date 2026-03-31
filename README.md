@@ -25,7 +25,7 @@ The Cyber Range Portal provides a complete control plane for managing cybersecur
 
 1. **Clone and configure**:
    ```bash
-   git clone <repo>
+   git clone https://github.com/cryptic-stack/shiny-disco.git cyber-range-portal
    cd cyber-range-portal
    cp .env.example .env
    # Edit .env with your Authentik and NetBird credentials

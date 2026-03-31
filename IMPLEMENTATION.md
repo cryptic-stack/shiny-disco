@@ -215,7 +215,7 @@ class NetBirdService:
 
 ### 1. Clone and Setup (5 minutes)
 ```bash
-git clone <repo>
+git clone https://github.com/cryptic-stack/shiny-disco.git cyber-range-portal
 cd cyber-range-portal
 cp .env.example .env
 docker compose up -d

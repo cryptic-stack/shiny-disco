@@ -82,7 +82,7 @@
 
 ```bash
 # Clone and setup
-git clone <repo>
+git clone https://github.com/cryptic-stack/shiny-disco.git cyber-range-portal
 cd cyber-range-portal
 cp .env.example .env
 

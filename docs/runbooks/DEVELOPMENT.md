@@ -11,7 +11,7 @@
 ### 1. Clone and Setup
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/cryptic-stack/shiny-disco.git cyber-range-portal
 cd cyber-range-portal
 cp .env.example .env
 ```

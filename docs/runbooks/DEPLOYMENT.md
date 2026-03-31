@@ -112,7 +112,7 @@ spec:
 ssh user@your-server.com
 
 # Clone repository
-git clone <repo> cyber-range-portal
+git clone https://github.com/cryptic-stack/shiny-disco.git cyber-range-portal
 cd cyber-range-portal
 
 # Set up environment
