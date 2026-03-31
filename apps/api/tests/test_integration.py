@@ -1,14 +1,24 @@
-"""Integration and unit tests for the Cyber Range Portal."""
+"""Comprehensive integration tests for cyber range portal.
+
+Tests the complete happy path:
+1. User authentication
+2. Scenario discovery
+3. Lab lifecycle
+4. Flag submission
+5. Audit logging
+6. Security features
+7. Metrics collection
+"""
 
 import pytest
+import asyncio
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 
 from src.main import app
-from src.db.database import get_db_session
-from src.models.database import Base, User, Role, UserRole, Scenario, ScenarioVersion
+from src.models.database import Base, User, Role, Scenario, Lab
+from src.models.database import LabStatus, LaunchType
 from src.config.settings import settings
-
 
 # Test database setup
 TEST_DATABASE_URL = f"postgresql+asyncpg://{settings.postgres_user}:{settings.postgres_password}@{settings.postgres_host}:{settings.postgres_port}/test_cyber_range"
