@@ -140,6 +140,17 @@ class FlagSubmissionRequest(BaseModel):
     flag_value: str = Field(..., min_length=1, max_length=500)
 
 
+class FlagResponse(BaseModel):
+    """Flag response schema (without value)."""
+
+    id: int
+    key: str
+    points: int
+
+    class Config:
+        from_attributes = True
+
+
 class FlagSubmissionResponse(BaseModel):
     """Flag submission response."""
 

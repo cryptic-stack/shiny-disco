@@ -1,7 +1,7 @@
 """Scenario routes."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, count
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db.database import get_db_session

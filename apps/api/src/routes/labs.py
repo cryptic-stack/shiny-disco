@@ -148,11 +148,3 @@ async def get_lab_status(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e),
         )
-
-) -> LabResponse:
-    """Destroy a lab and clean up resources."""
-    # TODO: Implement lab destroy logic
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Lab destroy not yet implemented",
-    )

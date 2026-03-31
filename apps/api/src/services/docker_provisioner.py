@@ -101,6 +101,94 @@ class DockerProvisioner:
                 stderr=asyncio.subprocess.PIPE,
             )
             
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=60)
+            
+            if process.returncode != 0:
+                logger.warning(f"Docker-compose down had issues: {stderr.decode()}")
+            
+            # Then restart
+            return await self.launch_lab(lab, compose_bundle_path)
+            
+        except Exception as e:
+            logger.error(f"Failed to reset lab {lab.id}: {e}")
+            return False
+
+    async def destroy_lab(
+        self,
+        lab: Lab,
+    ) -> bool:
+        """
+        Destroy a lab completely.
+        
+        Stops and removes all containers and volumes.
+        """
+        try:
+            cmd = [
+                "docker-compose",
+                "-p", f"lab-{lab.id}",
+                "down", "-v", "--remove-orphans"
+            ]
+            
+            logger.info(f"Destroying lab {lab.id}")
+            
+            process = await asyncio.create_subprocess_shell(
+                " ".join(cmd),
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=60)
+            
+            if process.returncode != 0:
+                logger.error(f"Failed to destroy lab: {stderr.decode()}")
+                return False
+            
+            lab.status = LabStatus.DESTROYED
+            lab.stopped_at = asyncio.get_event_loop().time()
+            return True
+            
+        except Exception as e:
+            logger.error(f"Failed to destroy lab {lab.id}: {e}")
+            return False
+
+    async def get_status(self, lab: Lab) -> dict:
+        """
+        Get lab status from Docker.
+        
+        Returns container status and health information.
+        """
+        try:
+            # Get container info
+            cmd = [
+                "docker-compose",
+                "-p", f"lab-{lab.id}",
+                "ps", "--format", "json"
+            ]
+            
+            process = await asyncio.create_subprocess_shell(
+                " ".join(cmd),
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=10)
+            
+            if process.returncode != 0:
+                return {"status": "unknown", "containers": []}
+            
+            containers = json.loads(stdout.decode()) if stdout else []
+            
+            return {
+                "status": lab.status,
+                "containers": containers,
+            }
+            
+        except Exception as e:
+            logger.error(f"Failed to get lab status: {e}")
+            return {"status": "error", "error": str(e)}
+                stderr=asyncio.subprocess.PIPE,
+            )
+            
             await asyncio.wait_for(process.communicate(), timeout=30)
             logger.info(f"Lab {lab.id} containers stopped")
             
