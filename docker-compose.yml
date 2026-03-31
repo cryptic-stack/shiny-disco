@@ -98,6 +98,7 @@ services:
         condition: service_healthy
     volumes:
       - ./apps/api:/app
+      - ./packages:/app/packages:ro
       - ./scenarios:/app/scenarios:ro
       - ./infra/docker/labs:/app/labs
       - /var/run/docker.sock:/var/run/docker.sock
