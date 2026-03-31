@@ -1,0 +1,22 @@
+{
+  "flags": [
+    {
+      "key": "flag_sql_injection",
+      "value_hash": "e5fa44f2b31c1fb553b6021e7aab6b74f4cba5e45b20e65e7c89a76dda55a36c",
+      "points": 10,
+      "description": "SQL Injection in login form"
+    },
+    {
+      "key": "flag_stored_xss",
+      "value_hash": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "points": 10,
+      "description": "Stored XSS in guestbook"
+    },
+    {
+      "key": "flag_file_upload",
+      "value_hash": "4a8a08f09d37b73795649038408b5f33f0efb0c1c0c3def9d9c4b4d8b7c3a3f3",
+      "points": 15,
+      "description": "File upload RCE"
+    }
+  ]
+}

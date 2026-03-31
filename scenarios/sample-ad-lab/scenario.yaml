@@ -1,0 +1,15 @@
+slug: sample-ad-lab
+title: Active Directory Security Lab
+description: Hands-on Active Directory security assessment and defense
+difficulty: intermediate
+launch_type: docker
+provisioner_type: proxmox
+estimated_minutes: 120
+tags:
+  - active-directory
+  - windows
+  - security
+  - intermediate
+enabled: true
+netbird_policy_template: default-instructor-access
+ttl_minutes: 480

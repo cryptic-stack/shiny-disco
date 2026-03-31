@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  # Vulnerable web application
+  vulnerable-app:
+    image: vulnerables/web-dvwa:latest
+    container_name: sample-web-ctf-app
+    environment:
+      MYSQL_PASS: password
+      DB_SERVER: db
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    networks:
+      - lab-network
+
+  # MySQL database
+  db:
+    image: mysql:5.7
+    container_name: sample-web-ctf-db
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - lab-network
+
+volumes:
+  db_data:
+
+networks:
+  lab-network:
+    driver: bridge

@@ -1,0 +1,15 @@
+slug: sample-web-ctf
+title: Vulnerable Web Application CTF
+description: Find and exploit vulnerabilities in a simple web application
+difficulty: beginner
+launch_type: docker
+provisioner_type: docker
+estimated_minutes: 60
+tags:
+  - web
+  - ctf
+  - owasp
+  - beginner
+enabled: true
+netbird_policy_template: default-student-access
+ttl_minutes: 480

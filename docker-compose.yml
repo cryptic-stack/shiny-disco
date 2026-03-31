@@ -1,0 +1,174 @@
+version: "3.8"
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: cyber-range-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cyber_range}
+      POSTGRES_USER: ${POSTGRES_USER:-cyber_range}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cyber_range}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cyber-range
+
+  # Redis Cache and Queue
+  redis:
+    image: redis:7-alpine
+    container_name: cyber-range-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cyber-range
+
+  # Reverse Proxy (Caddy)
+  reverse-proxy:
+    image: caddy:2-alpine
+    container_name: cyber-range-reverse-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/reverse-proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      API_URL: ${API_URL:-http://localhost:8000}
+    depends_on:
+      - web
+      - api
+    networks:
+      - cyber-range
+
+  # FastAPI Backend
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: cyber-range-api
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      API_URL: ${API_URL:-http://localhost:8000}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-cyber_range}
+      POSTGRES_USER: ${POSTGRES_USER:-cyber_range}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-http://localhost:8000/api/v1/auth/callback}
+      OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email groups}
+      ROLE_MAP_ADMIN: ${ROLE_MAP_ADMIN:-range-admin}
+      ROLE_MAP_INSTRUCTOR: ${ROLE_MAP_INSTRUCTOR:-instructor}
+      ROLE_MAP_STUDENT: ${ROLE_MAP_STUDENT:-student}
+      NETBIRD_API_URL: ${NETBIRD_API_URL}
+      NETBIRD_TOKEN: ${NETBIRD_TOKEN}
+      LABS_BASE_DIR: /app/labs
+      SCENARIOS_DIR: /app/scenarios
+      LABS_TTL_MINUTES: ${LABS_TTL_MINUTES:-480}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-to-random-secret-min-32-chars}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./apps/api:/app
+      - ./scenarios:/app/scenarios:ro
+      - ./infra/docker/labs:/app/labs
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cyber-range
+
+  # Next.js Frontend
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: cyber-range-web
+    environment:
+      NEXT_PUBLIC_API_URL: ${API_URL:-http://localhost:8000}
+      NODE_ENV: ${APP_ENV:-development}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+    networks:
+      - cyber-range
+
+  # AsyncIO Worker for Background Jobs
+  worker:
+    build:
+      context: ./apps/worker
+      dockerfile: Dockerfile
+    container_name: cyber-range-worker
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-cyber_range}
+      POSTGRES_USER: ${POSTGRES_USER:-cyber_range}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      NETBIRD_API_URL: ${NETBIRD_API_URL}
+      NETBIRD_TOKEN: ${NETBIRD_TOKEN}
+      LABS_BASE_DIR: /app/labs
+      SCENARIOS_DIR: /app/scenarios
+      LABS_TTL_MINUTES: ${LABS_TTL_MINUTES:-480}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-4}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./apps/worker:/app
+      - ./apps/api/src:/app/src
+      - ./scenarios:/app/scenarios:ro
+      - ./infra/docker/labs:/app/labs
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - cyber-range
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  cyber-range:
+    driver: bridge

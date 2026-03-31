@@ -1,0 +1,11 @@
+# Caddy Reverse Proxy Configuration for Cyber Range Portal
+
+localhost {
+    @api path /api/*
+    reverse_proxy @api api:8000
+
+    @docs path /docs* /openapi.json /static/*
+    reverse_proxy @docs api:8000
+
+    reverse_proxy web:3000
+}
